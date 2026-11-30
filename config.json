@@ -1,7 +1,7 @@
 {
     "search_engine": "https://www.bing.com/",
     "agent_api_key": "",
-    "language": "zh_cn",
+    "language": "en_us",
     "window_title": "",
     "spiral_n": 1.0,
     "spiral_unit": 120.0,
