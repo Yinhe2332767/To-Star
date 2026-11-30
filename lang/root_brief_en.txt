@@ -1,0 +1,41 @@
+All knowledge begins here...
+Per Aspera Ad Astra ♪
+
+It feels like STEM knowledge naturally forms a tree-like structure so I made this to visualize them...
+You can use this software for learning imported knowledge packs, recording your learnings on the galaxy, and exporting your knowledge for sharing. 
+
+Common controls:
+***Set Search Engine to an AI Agent and fill in your API key to use AI***
+Hold the middle mouse button - drag
+Left-click - select a star / clear selection
+Double left-click - cut / paste the current selection
+Right-click - open the context menu
+Mouse wheel - zoom
+Shift + left-drag - box select
+WASD - alternative movement
+Ctrl+S - save
+Ctrl+Z - undo
+Ctrl+Y - redo
+Ctrl+C - copy
+Ctrl+V - paste
+Ctrl+X - cut
+
+*The author has prepared a default knowledge pack for you. Click Import to begin~
+*The default pack assumes you have mastered all junior-high knowledge so I don't have to spend another month writing prereqs.
+
+A note from the author:
+The stars may look small, but learning them still takes some time... Please always take a minute to search, get confused and really think through things. 
+"Wisdom comes from disagreement" — perhaps one of your questions will help you see a deeper layer of truth.
+
+Notes:
+Some symbols are inconvenient to type, so common substitutes are used, for example:
+x^n = x to the power of n
+log(a,b) = logarithm with base a and exponent b
+log(c) = log(10,c)
+C(a,b) = a choose b
+A(a,b) = a choose b with direction
+dx/dt = derivative of x with respect to t
+int(x, dt) = integral of x with respect to t
+int(x, dt, t0, t1) = ^^, definite integral from t0 to t1
+^^ = "same as above"
+There will usually be a note when a substitute appears for the first time. 

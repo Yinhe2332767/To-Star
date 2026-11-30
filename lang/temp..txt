@@ -1,0 +1,12 @@
+self.act_create = QAction("创建星星", self)
+        self.act_delete = QAction("删除星星", self)
+        self.act_copy = QAction("复制", self)
+        self.act_cut = QAction("剪切", self)
+        self.act_paste = QAction("粘贴", self)
+        self.act_move = QAction("移动", self)
+        self.act_export = QAction("导出", self)
+        self.act_import = QAction("导入", self)
+        self.act_setting = QAction("设置", self)
+        self.act_save = QAction("保存", self)
+
+        '确定要'+info+'？''重置数据'
