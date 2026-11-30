@@ -44,7 +44,7 @@ from SupportiveComps.AgentPanel import AgentPanel, AgentDock
 from Basics.EventSim import *
 from Basics.Graphics import setMyStyle
 from Basics.KnowledgePackage import (
-    is_package, make_package, unique_path, verify_package,
+    is_package, make_package, package_path, unique_path, verify_package,
     verify_package_sha256, package_unknown_fields, write_package
 )
 import Basics.SysIO as SysIO
@@ -1619,15 +1619,27 @@ class Background(BackgroundStarOps): # This is actually main in PySide logic
             stars = self._preparePackageStars(package, anchor)
             if not stars:
                 continue
+            replaced = []
+            added = []
             for sr in stars:
-                self._replaceImportDuplicate(sr)
+                existing = self.title2Star.get(sr.title)
+                if sr.get_needs_binding() and existing is not None:
+                    # A placeholder must attach to the existing star, not
+                    # replace it or be registered under the same title.
+                    continue
+                if existing is not None and existing is not sr:
+                    replaced.append(existing.save())
+                if not sr.get_needs_binding():
+                    self._replaceImportDuplicate(sr)
                 self.title2Star[sr.title] = sr
                 sr.set_solid()
                 sr.draw()
-            occupied.extend((sr.x, sr.y) for sr in stars)
+                added.append(sr)
+            occupied.extend((sr.x, sr.y) for sr in added)
             self._recordImport(
-                stars, package.get('_source_path'),
+                added, package.get('_source_path'),
                 (anchor.x(), anchor.y()), package.get('_source_member'),
+                replaced,
             )
         self.refreshAllStars()
         self.refreshTitleVisibility()
@@ -1729,15 +1741,24 @@ class Background(BackgroundStarOps): # This is actually main in PySide logic
         for package in packages:
             anchor, theta = self._findSpiralSpot(package, center, theta, occupied, params)
             stars = self._preparePackageStars(package, anchor)
+            replaced = []
+            added = []
             for sr in stars:
-                self._replaceImportDuplicate(sr)
+                existing = self.title2Star.get(sr.title)
+                if sr.get_needs_binding() and existing is not None:
+                    continue
+                if existing is not None and existing is not sr:
+                    replaced.append(existing.save())
+                if not sr.get_needs_binding():
+                    self._replaceImportDuplicate(sr)
                 self.title2Star[sr.title] = sr
                 sr.set_solid()
                 sr.draw()
-            occupied.extend((sr.x, sr.y) for sr in stars)
+                added.append(sr)
+            occupied.extend((sr.x, sr.y) for sr in added)
             self._recordImport(
-                stars, package.get('_source_path'), (anchor.x(), anchor.y()),
-                package.get('_source_member'),
+                added, package.get('_source_path'), (anchor.x(), anchor.y()),
+                package.get('_source_member'), replaced,
             )
         self.refreshAllStars()
         self.refreshTitleVisibility()
@@ -2117,8 +2138,14 @@ class Background(BackgroundStarOps): # This is actually main in PySide logic
         nodes = package.get('nodes', [])
         if not nodes:
             return []
-        normal = [n for n in nodes if not n.get('external_ref')]
-        external = [n for n in nodes if n.get('external_ref')]
+        # Older packages can mark a placeholder with needs_binding only.
+        # Treat both forms as external references: they must attach to an
+        # existing star, never replace one with a yellow placeholder.
+        def is_placeholder(node):
+            return bool(node.get('external_ref') or node.get('needs_binding'))
+
+        normal = [n for n in nodes if not is_placeholder(n)]
+        external = [n for n in nodes if is_placeholder(n)]
         used = set(self.title2Star.keys())
         mapping = {}
         duplicate_lit = {}
@@ -2129,12 +2156,12 @@ class Background(BackgroundStarOps): # This is actually main in PySide logic
             old = str(node.get('title', ''))
             new = old or 'Unnamed'
             existing = self.title2Star.get(old)
-            if package.get('_overwrite_duplicates') and existing is not None:
+            if existing is not None:
+                # Keep imported titles unchanged. The import confirmation has
+                # already accepted duplicate replacement when needed.
                 mapping[old] = old
                 duplicate_lit[old] = existing.get_lit()
                 continue
-            while new in used:
-                new = getLangVar('imported_prefix') + new
             mapping[old] = new
             used.add(new)
 
@@ -2148,9 +2175,10 @@ class Background(BackgroundStarOps): # This is actually main in PySide logic
             elif old in mapping:
                 continue
             else:
-                new = old
+                prefix = getLangVar('import_unlinked_prefix')
+                new = old if old.startswith(prefix) else prefix + old
                 while new in used:
-                    new = getLangVar('imported_prefix') + new
+                    new = prefix + new
                 mapping[old] = new
                 used.add(new)
                 external_to_create.append(node)
@@ -2158,10 +2186,13 @@ class Background(BackgroundStarOps): # This is actually main in PySide logic
         stars_by_old = {}
         for node in normal + external_to_create:
             old = str(node.get('title', ''))
-            is_external = bool(node.get('external_ref'))
+            is_external = is_placeholder(node)
             data = deepcopy(node)
+            target_title = mapping[old]
+            if is_external and target_title in self.title2Star:
+                continue
             data.pop('is_lit', None)
-            data['title'] = mapping[old]
+            data['title'] = target_title
             data['x'] = int(round(anchor.x() + node.get('x', 0)))
             data['y'] = int(round(anchor.y() + node.get('y', 0)))
             data['prenodes'] = []
@@ -2243,12 +2274,18 @@ class Background(BackgroundStarOps): # This is actually main in PySide logic
 
     def _importPackage(self, package, anchor):
         stars = self._preparePackageStars(package, anchor)
+        added = []
         for sr in stars:
-            self._replaceImportDuplicate(sr)
+            existing = self.title2Star.get(sr.title)
+            if sr.get_needs_binding() and existing is not None:
+                continue
+            if not sr.get_needs_binding():
+                self._replaceImportDuplicate(sr)
             self.title2Star[sr.title] = sr
             sr.set_solid()
             sr.draw()
-        return stars
+            added.append(sr)
+        return added
 
     def _startBinding(self, star):
         self.bindingPlaceholder = star
@@ -2350,7 +2387,8 @@ class Background(BackgroundStarOps): # This is actually main in PySide logic
             'pre_after': None,
         }
 
-    def _recordImport(self, stars, path=None, anchor=None, member=None):
+    def _recordImport(self, stars, path=None, anchor=None, member=None,
+                      replaced=None):
         if not stars:
             return
         if path is None:
@@ -2364,15 +2402,43 @@ class Background(BackgroundStarOps): # This is actually main in PySide logic
             'member': member,
             'anchor': list(anchor) if anchor else [0, 0],
             'titles': [sr.get_title() for sr in stars],
+            'replaced': list(replaced or []),
         }
         self.unre.addToUndo(['import', state])
 
     def inverseImport(self, state):
+        replaced = {
+            str(item.get('title')): item
+            for item in state.get('replaced', [])
+            if isinstance(item, dict) and item.get('title')
+        }
+        restored = []
         for title in reversed(state.get('titles', [])):
             sr = self.title2Star.get(title)
-            if sr is not None:
+            if sr is None:
+                continue
+            old_data = replaced.pop(title, None)
+            if old_data is not None:
+                old = Star(0, 0, scene=self.scene, atls=self.atls)
+                old.setAllFromDict(old_data)
+                old.setTitleShown(True)
+                self._replacePreNode(sr, old)
+                sr.remove()
+                self.title2Star[title] = old
+                restored.append((old, old_data))
+            else:
                 sr.remove()
                 self.title2Star.pop(title, None)
+        for old, old_data in restored:
+            pres = [
+                self.title2Star[title]
+                for title in old_data.get('prenodes', [])
+                if title in self.title2Star
+            ]
+            old.set_pre_nodes(pres)
+            old.getAutosave().set_pre_nodes(pres)
+            old.set_solid()
+            old.draw()
         self.refreshAllStars()
         return state
 
@@ -2457,25 +2523,59 @@ class Background(BackgroundStarOps): # This is actually main in PySide logic
         self.refreshTitleVisibility()
         return state
 
-    def exportKnowledge(self):
-        """Export selected / tracked stars as a signed knowledge package."""
-        if self.panel.current_star is not None:
-            self.panel.save_to_star()
-        selected = self._exportSelection()
+    def _confirmSaveBeforeExport(self):
+        if not self.isDirty():
+            return True
+        box = QMessageBox(self)
+        setMyStyle(box)
+        box.setWindowTitle(getLangVar('unsaved_title'))
+        box.setText(getLangVar('unsaved_text'))
+        box.setIcon(QMessageBox.Icon.Warning)
+        save_btn = box.addButton(getLangVar('save'), QMessageBox.ButtonRole.AcceptRole)
+        cancel_btn = box.addButton(getLangVar('cancel'), QMessageBox.ButtonRole.RejectRole)
+        box.setDefaultButton(save_btn)
+        box.exec()
+        if box.clickedButton() is not save_btn:
+            return False
+        try:
+            self.saveAll()
+        except Exception as exc:
+            err = QMessageBox(self)
+            setMyStyle(err)
+            err.setWindowTitle(getLangVar('export_title'))
+            err.setText(str(exc))
+            err.setIcon(QMessageBox.Icon.Critical)
+            err.exec()
+            return False
+        return True
+
+    def _performExport(self, author, filename, selected):
+        selected = [sr for sr in selected if sr is not None and not sr.is_root()]
         if not selected:
+            return False
+        path = package_path(filename)
+        if os.path.exists(path):
             box = QMessageBox(self)
             setMyStyle(box)
             box.setWindowTitle(getLangVar('export_title'))
-            box.setText(getLangVar('export_no_selection'))
-            box.setIcon(QMessageBox.Icon.Information)
-            box.exec()
-            return
-
-        self.focusStars(selected, duration=450)
-        dialog = ExportDialog(self)
-        if dialog.showAtTopLeft() != QDialog.DialogCode.Accepted:
-            return
-        author, filename = dialog.values()
+            box.setText(getLangVar('export_name_exists').format(
+                name=os.path.basename(path)
+            ))
+            box.setIcon(QMessageBox.Icon.Question)
+            box.setStandardButtons(
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
+            )
+            box.button(QMessageBox.StandardButton.Yes).setText(
+                getLangVar('export_overwrite')
+            )
+            box.button(QMessageBox.StandardButton.No).setText(
+                getLangVar('cancel')
+            )
+            box.setDefaultButton(QMessageBox.StandardButton.No)
+            if box.exec() != QMessageBox.StandardButton.Yes:
+                return False
+        else:
+            path = unique_path(filename)
 
         # Main save also receives the author for nodes that had none.
         for sr in selected:
@@ -2490,7 +2590,7 @@ class Background(BackgroundStarOps): # This is actually main in PySide logic
             box.setText(str(e))
             box.setIcon(QMessageBox.Icon.Critical)
             box.exec()
-            return
+            return False
         # The author is written into the in-memory stars; refresh the open
         # panel so the new value is immediately visible.
         if self.panel.current_star is not None:
@@ -2503,7 +2603,11 @@ class Background(BackgroundStarOps): # This is actually main in PySide logic
         external = {}
         for sr in selected:
             for pre in sr.get_pre_nodes():
-                if isinstance(pre, Star) and pre.get_title() not in selected_titles:
+                if (
+                    isinstance(pre, Star)
+                    and not pre.is_root()
+                    and pre.get_title() not in selected_titles
+                ):
                     external[pre.get_title()] = pre
         external_titles = set(external)
         keep_titles = selected_titles | external_titles
@@ -2519,16 +2623,9 @@ class Background(BackgroundStarOps): # This is actually main in PySide logic
             node['is_tracked'] = False
             node['tracking_root'] = False
             node['prenodes'] = [p for p in node.get('prenodes', []) if p in keep_titles]
-            auto = node.get('auto_save')
-            if isinstance(auto, dict):
-                auto.pop('x', None)
-                auto.pop('y', None)
-                auto.pop('is_lit', None)
-                auto['author'] = node['author']
-                auto['author_locked'] = True
-                auto['is_tracked'] = False
-                auto['tracking_root'] = False
-                auto['prenodes'] = [p for p in auto.get('prenodes', []) if p in keep_titles]
+            # Packages carry one canonical node body. Import recreates the
+            # autosave record from it instead of trusting exported UI state.
+            node.pop('auto_save', None)
             nodes.append(node)
 
         for title, pre in external.items():
@@ -2547,11 +2644,9 @@ class Background(BackgroundStarOps): # This is actually main in PySide logic
                 'needs_binding': True,
                 'external_ref': True,
             }
-            stub['auto_save'] = dict(stub)
             nodes.append(stub)
 
         package = make_package(nodes, author, (mean_x, mean_y))
-        path = unique_path(filename)
         try:
             write_package(package, path)
         except OSError as e:
@@ -2561,7 +2656,7 @@ class Background(BackgroundStarOps): # This is actually main in PySide logic
             box.setText(str(e))
             box.setIcon(QMessageBox.Icon.Critical)
             box.exec()
-            return
+            return False
         self.noty.show(
             getLangVar('export_success') + path
             + '  ' + getLangVar('export_selected_count').format(
@@ -2569,6 +2664,31 @@ class Background(BackgroundStarOps): # This is actually main in PySide logic
             ),
             6,
         )
+        return True
+
+
+    def exportKnowledge(self):
+        """Export selected / tracked stars as a signed knowledge package."""
+        if self.panel.current_star is not None:
+            self.panel.save_to_star()
+        if not self._confirmSaveBeforeExport():
+            return
+        selected = self._exportSelection()
+        if not selected:
+            box = QMessageBox(self)
+            setMyStyle(box)
+            box.setWindowTitle(getLangVar('export_title'))
+            box.setText(getLangVar('export_no_selection'))
+            box.setIcon(QMessageBox.Icon.Information)
+            box.exec()
+            return
+
+        self.focusStars(selected, duration=450)
+        dialog = ExportDialog(self)
+        if dialog.showAtTopLeft() != QDialog.DialogCode.Accepted:
+            return
+        author, filename = dialog.values()
+        self._performExport(author, filename, selected)
 
     def _exportSelection(self):
         chosen = {}
@@ -2793,12 +2913,44 @@ class Background(BackgroundStarOps): # This is actually main in PySide logic
     # --------------------------------------------------------------------------------------------------------------------------------------
     # 调整大小事件
 
+    def _setDwmFullscreenStyle(self, fullscreen):
+        """Disable Windows 11 DWM rounded corners and border in fullscreen."""
+        if sys.platform != 'win32':
+            return
+        try:
+            import ctypes
+            hwnd = int(self.winId())
+            dwm = ctypes.windll.dwmapi
+            if fullscreen:
+                corner = ctypes.c_int(1)   # DWMWCP_DONOTROUND
+                border = ctypes.c_uint(0xFFFFFFFE)  # DWMWA_COLOR_NONE
+            else:
+                corner = ctypes.c_int(0)   # DWMWCP_DEFAULT
+                border = ctypes.c_uint(0xFFFFFFFF)  # DWMWA_COLOR_DEFAULT
+            dwm.DwmSetWindowAttribute(
+                hwnd, 33, ctypes.byref(corner), ctypes.sizeof(corner)
+            )
+            dwm.DwmSetWindowAttribute(
+                hwnd, 34, ctypes.byref(border), ctypes.sizeof(border)
+            )
+        except Exception:
+            pass
+
     def toggleWindowed(self):
         if self.isFullScreen():
+            self.setWindowFlag(Qt.WindowType.FramelessWindowHint, False)
             self.showNormal()
             self.resize(960, 640)
+            QTimer.singleShot(0, lambda: self._setDwmFullscreenStyle(False))
         else:
+            # A framed top-level window can leave a thin DWM border around
+            # the screen on Windows. Drop the native frame for fullscreen.
+            self.setWindowFlag(Qt.WindowType.FramelessWindowHint, True)
+            screen = self.screen()
+            if screen is not None:
+                self.setGeometry(screen.geometry())
             self.showFullScreen()
+            QTimer.singleShot(0, lambda: self._setDwmFullscreenStyle(True))
 
     def showEvent(self, event):
         super().showEvent(event)

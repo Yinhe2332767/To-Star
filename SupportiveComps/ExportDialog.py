@@ -66,7 +66,8 @@ class ExportDialog(QDialog):
         if not self.author_input.text().strip():
             self.error_label.setText(getLangVar('export_author_required'))
             return
-        if not self.filename_input.text().strip():
+        filename = self.filename_input.text().strip()
+        if not filename:
             self.error_label.setText(getLangVar('export_filename_required'))
             return
         super().accept()

@@ -209,7 +209,6 @@
     "import_cancelled": "已取消导入。",
     "import_redo_missing": "无法重做导入：知识包文件已不存在。",
     "import_redo_invalid": "无法重做导入：知识包文件已失效。",
-    "imported_prefix": "[导入] ",
     "import_stage_prompt": "知识包 {i}/{n} 已就绪。拖动它，然后双击或按 Ctrl+V 放置。",
     "needs_binding_tip": "需要手动连接：{name}",
     "bind_prompt": "点击一颗星完成绑定，或右键创建一个名为 {name} 的新星。",
@@ -272,5 +271,8 @@
     "settings_import_zip_total_mb": "JSON 总大小上限（MB）",
     "agent_stop": "停止思考",
     "agent_stopped": "已停止。",
-    "agent_stop_wait": "正在等待 Agent 请求停止…"
+    "agent_stop_wait": "正在等待 Agent 请求停止…",
+    "import_unlinked_prefix": "[未链接] ",
+    "export_name_exists": "已存在同名知识包“{name}”，是否覆盖？",
+    "export_overwrite": "覆盖"
 }

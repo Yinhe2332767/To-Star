@@ -135,6 +135,10 @@ def is_package(obj):
     )
 
 
+def package_path(filename, directory=EXPORT_DIR):
+    return os.path.join(directory, sanitize_filename(filename) + '.json')
+
+
 def unique_path(filename, directory=EXPORT_DIR):
     return SysIO.unique_file_path(directory, sanitize_filename(filename))
 

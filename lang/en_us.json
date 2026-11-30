@@ -209,7 +209,6 @@
     "import_cancelled": "Import cancelled.",
     "import_redo_missing": "Cannot redo import: package file no longer exists.",
     "import_redo_invalid": "Cannot redo import: package file is no longer valid.",
-    "imported_prefix": "[Imported] ",
     "import_stage_prompt": "Package {i}/{n} ready. Drag it, then double-click or Ctrl+V to place it.",
     "needs_binding_tip": "Needs manual connection: {name}",
     "bind_prompt": "Click a star to bind, or right-click to create a new star named {name}.",
@@ -272,5 +271,8 @@
     "settings_import_zip_total_mb": "Max total JSON size (MB)",
     "agent_stop": "Stop thinking",
     "agent_stopped": "Stopped.",
-    "agent_stop_wait": "Waiting for the agent request to stop..."
+    "agent_stop_wait": "Waiting for the agent request to stop...",
+    "import_unlinked_prefix": "[Unlinked] ",
+    "export_name_exists": "A package named “{name}” already exists. Overwrite it?",
+    "export_overwrite": "Overwrite"
 }
