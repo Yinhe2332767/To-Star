@@ -1,6 +1,6 @@
 # ToStar / 至星
 
-!\[ToStar icon](icon.png)
+![ToStar icon](icon.png)
 
 ToStar is a **local-first desktop knowledge star-map tool**: stars represent pieces of knowledge, prerequisite relations form a knowledge tree, and "lighting up / dimming" records whether you have mastered something.
 
