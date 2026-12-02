@@ -274,5 +274,21 @@
     "agent_stop_wait": "Waiting for the agent request to stop...",
     "import_unlinked_prefix": "[Unlinked] ",
     "export_name_exists": "A package named “{name}” already exists. Overwrite it?",
-    "export_overwrite": "Overwrite"
+    "export_overwrite": "Overwrite",
+    "import_conflict_title": "Import conflicts",
+    "import_conflict_summary": "{dup} duplicate title(s), {sim} similar-brief candidate(s), {total} node(s).",
+    "import_dup_titles": "Duplicate titles",
+    "import_similar_titles": "Similar brief candidates",
+    "import_conflict_mode": "How should duplicate titles be imported?",
+    "import_mode_overwrite": "Overwrite existing",
+    "import_mode_keep": "Keep existing",
+    "import_mode_both": "Keep both (prefix imported star)",
+    "import_mode_both_hint": "Imported duplicates receive the prefix “{prefix}”.",
+    "import_dup_prefix": "[Imported] ",
+    "import_show_conflicts": "Show conflict lists ({n})",
+    "import_hide_conflicts": "Hide conflict lists",
+    "import_processing": "Importing knowledge package...",
+    "settings_log_max_folder_mb": "Max log folder size (MB)",
+    "settings_arrange_trace": "Arrange trace log",
+    "agent_predicted_model": "Predicted next-generation name"
 }

@@ -274,5 +274,21 @@
     "agent_stop_wait": "正在等待 Agent 请求停止…",
     "import_unlinked_prefix": "[未链接] ",
     "export_name_exists": "已存在同名知识包“{name}”，是否覆盖？",
-    "export_overwrite": "覆盖"
+    "export_overwrite": "覆盖",
+    "import_conflict_title": "导入冲突",
+    "import_conflict_summary": "发现 {dup} 个重名标题、{sim} 个简介重复候选，共 {total} 个节点。",
+    "import_dup_titles": "重名星标题",
+    "import_similar_titles": "简介重复候选",
+    "import_conflict_mode": "重名星如何处理？",
+    "import_mode_overwrite": "覆盖重名",
+    "import_mode_keep": "保留原有",
+    "import_mode_both": "同时保留（导入星加前缀）",
+    "import_mode_both_hint": "同时保留时，导入的重名星会加上“{prefix}”前缀。",
+    "import_dup_prefix": "[导入] ",
+    "import_show_conflicts": "查看冲突列表（{n}）",
+    "import_hide_conflicts": "收起冲突列表",
+    "import_processing": "正在导入知识包…",
+    "settings_log_max_folder_mb": "日志文件夹最大体积（MB）",
+    "settings_arrange_trace": "Arrange 追踪日志",
+    "agent_predicted_model": "预测的下一代名称"
 }

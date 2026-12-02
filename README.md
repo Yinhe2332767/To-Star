@@ -2,6 +2,8 @@
 
 ![ToStar icon](icon.png)
 
+Lit up the night with stars of your knowledge, collect and share clusters of knowledge stars, travel through the starry sky with AI -- together, we will reach the stars. 
+
 ToStar is a **local-first desktop knowledge star-map tool**: stars represent pieces of knowledge, prerequisite relations form a knowledge tree, and "lighting up / dimming" records whether you have mastered something.
 
 It is well suited to organizing coursework, exam preparation, and STEM knowledge systems, and can also serve as a personal knowledge map maintained over the long term.
@@ -10,7 +12,7 @@ It is well suited to organizing coursework, exam preparation, and STEM knowledge
 
 > Vibe-coded with DeepSeek. 
 
-\---
+[In-program snapshot](inprog_snapshot.png)
 
 ## Feature Overview
 

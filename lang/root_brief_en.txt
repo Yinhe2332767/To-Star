@@ -2,7 +2,8 @@ All knowledge begins here...
 Per Aspera Ad Astra ♪
 
 It feels like STEM knowledge naturally forms a tree-like structure so I made this to visualize them...
-You can use this software for learning imported knowledge packs, recording your learnings on the galaxy, and exporting your knowledge for sharing. 
+You can use this software for learning imported knowledge packs, recording your learnings on the galaxy, or exporting your knowledge for sharing. 
+This software is free and open-source. You are licensed to use it for anything. Acknowledging the original author is required when re-distributing the software itself or a modified version. You own full copyrights of knowledge packs you create. 
 
 Common controls:
 ***Set Search Engine to an AI Agent and fill in your API key to use AI***
@@ -22,6 +23,7 @@ Ctrl+X - cut
 
 *The author has prepared a default knowledge pack for you. Click Import to begin~
 *The default pack assumes you have mastered all junior-high knowledge so I don't have to spend another month writing prereqs.
+*An additional prompt supposing to make DeepSeek write author-like briefs is provided under lang folder. Please use at your own will. 
 
 A note from the author:
 The stars may look small, but learning them still takes some time... Please always take a minute to search, get confused and really think through things. 
