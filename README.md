@@ -12,7 +12,7 @@ It is well suited to organizing coursework, exam preparation, and STEM knowledge
 
 > Vibe-coded with DeepSeek. 
 
-[In-program snapshot](inprog_snapshot.png)
+![In-program snapshot](snapshot.png)
 
 ## Feature Overview
 

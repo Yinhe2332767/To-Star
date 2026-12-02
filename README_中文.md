@@ -9,7 +9,7 @@ ToStar 是一个**本地优先的桌面知识星图工具**：用星点表示知
 > 当前主要面向 Windows 10/11 x64；项目仍在持续开发中。  
 > 使用DeepSeek辅助开发。
 
-[In-program snapshot](inprog_snapshot.png)
+![In-program snapshot](snapshot.png)
 
 ## 功能一览
 
