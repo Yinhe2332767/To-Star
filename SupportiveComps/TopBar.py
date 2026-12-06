@@ -49,7 +49,8 @@ class TopBar(QWidget):
     def __init__(self, onSave=None, onImport=None, onExport=None, onArrange=None,
                  onSettings=None, starsProvider=None, onNavigate=None,
                  onSplash=None, onSaveFile=None, onSaveAs=None,
-                 onNewSave=None, onLightAll=None, onDimAll=None,
+                 onNewSave=None, onLightAll=None, onDimAll=None, onDemo=None,
+                 onStopDemo=None,
                  onMinimize=None, onWindowed=None, onClose=None, onRestore=None,
                  parent=None):
         super().__init__(parent)
@@ -73,6 +74,8 @@ class TopBar(QWidget):
         self.onRestore = onRestore
         self.onLightAll = onLightAll
         self.onDimAll = onDimAll
+        self.onDemo = onDemo
+        self.onStopDemo = onStopDemo
         self.onMinimize = onMinimize
         self.onWindowed = onWindowed
         self.onClose = onClose
@@ -120,6 +123,11 @@ class TopBar(QWidget):
             getLangVar('settings'), self.onSettings, None,
             "#607D8B", "#546E7A", "#455A64"
         )
+        self.stop_demo_btn = SimpleButton(
+            getLangVar('demo_stop_playback'), self.onStopDemo, None,
+            "#C0392B", "#A93226", "#922B21",
+        )
+        self.stop_demo_btn.setVisible(False)
         text_button_style = """
             QPushButton {
                 background-color: #3C3C3C;
@@ -149,6 +157,7 @@ class TopBar(QWidget):
             btn.setStyleSheet(text_button_style)
             btn.setMinimumWidth(0)
             deepsee.addWidget(btn)
+        deepsee.addWidget(self.stop_demo_btn)
         self.text_buttons = (
             self.file_btn, self.more_btn, self.save_btn,
             self.import_btn, self.export_btn,
@@ -283,6 +292,7 @@ class TopBar(QWidget):
         self.more_menu = QMenu(self)
         setMyStyle(self.more_menu)
         for label, callback in (
+            (getLangVar('demo_script'), self.onDemo),
             (getLangVar('lit_all'), self.onLightAll),
             (getLangVar('dim_all'), self.onDimAll),
             (getLangVar('splash_home'), self.onSplash),
@@ -290,6 +300,22 @@ class TopBar(QWidget):
             action = self.more_menu.addAction(label)
             action.triggered.connect(
                 lambda checked=False, fn=callback: fn() if callable(fn) else None
+            )
+        self.stop_demo_action = self.more_menu.addAction(
+            getLangVar('demo_stop_playback')
+        )
+        self.stop_demo_action.triggered.connect(
+            lambda checked=False: self.onStopDemo()
+            if callable(self.onStopDemo) else None
+        )
+        self.stop_demo_action.setVisible(False)
+
+    def set_demo_playing(self, playing):
+        if hasattr(self, 'stop_demo_action'):
+            self.stop_demo_action.setVisible(bool(playing))
+        if hasattr(self, 'stop_demo_btn'):
+            self.stop_demo_btn.setVisible(
+                bool(playing) and callable(self.onStopDemo)
             )
 
     def _show_file_menu(self):

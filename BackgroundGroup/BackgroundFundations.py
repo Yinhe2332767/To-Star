@@ -18,7 +18,7 @@ class BackgroundFundations(BackgroundGraphics):
         self.atls = atls
         self.lastMouse = QPointF(0,0)
         self.lastLastMouse = QPointF(0,0)
-        self.noty = HintLabel(self.view)
+        self.noty = HintLabel(self)
 
     def eventPosInView(self, event):
         """Window/Background coords -> QGraphicsView viewport coords."""
@@ -33,4 +33,6 @@ class BackgroundFundations(BackgroundGraphics):
 
     def svs(self, pt): 
         """self.view.mapToScene(pt)"""
+        if isinstance(pt, QPointF):
+            pt = pt.toPoint()
         return self.view.mapToScene(pt)

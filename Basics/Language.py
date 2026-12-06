@@ -11,6 +11,8 @@ Rule above pardoned if your local device ID SHA256 == 361c905575ad8e802a42b23460
 global LANG_JSON
 LANG_JSON = {}
 
+LANGUAGE_REGISTRY = os.path.join('lang', 'languages.json')
+
 LANG_ALIASES = {
     'en': 'en_us',
     'en_us': 'en_us',
@@ -26,13 +28,40 @@ LANG_ALIASES = {
     '汉语': 'zh_cn',
 }
 
+def load_language_registry():
+    data = read_data(LANGUAGE_REGISTRY)
+    return data if isinstance(data, dict) else {}
+
+
+def language_display_name(stem):
+    entry = load_language_registry().get(str(stem), {})
+    if isinstance(entry, dict):
+        name = str(entry.get('name', '') or '').strip()
+        if name:
+            return name
+    return str(stem)
+
+
+def language_aliases():
+    aliases = dict(LANG_ALIASES)
+    for stem, entry in load_language_registry().items():
+        if not isinstance(entry, dict):
+            continue
+        for alias in entry.get('aliases', []) or []:
+            alias = str(alias).strip().lower().replace('-', '_')
+            if alias:
+                aliases[alias] = str(stem)
+    return aliases
+
+
 def normalize_lang(lang='en_us'):
     """Map user-facing / legacy language names to a lang/*.json stem."""
     if not isinstance(lang, str):
         return 'en_us'
     key = lang.strip().lower().replace('-', '_')
-    if key in LANG_ALIASES:
-        return LANG_ALIASES[key]
+    aliases = language_aliases()
+    if key in aliases:
+        return aliases[key]
     # Future language files are recognized by their stem; unknown custom
     # values fall back to English.
     if os.path.isfile(os.path.join('lang', key + '.json')):

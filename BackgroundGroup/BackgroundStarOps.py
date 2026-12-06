@@ -42,7 +42,7 @@ class BackgroundStarOps(BackgroundFundations):
         self.chainRedoPending = False
         self.panel = InfoPanel(
             self.right_area, True, self.getStarFromTitle, self.updateStarLink,
-            saveNoty=lambda: self.noty.show(getLangVar('saved')),
+            saveNoty=lambda: self.showSavedNoty(),
             resetNoty=lambda: self.noty.show(getLangVar('reset')),
             searchNoty=lambda msg: self.noty.show(msg, 3),
             trackingToggle=self.toggleTracking,

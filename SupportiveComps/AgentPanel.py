@@ -294,10 +294,19 @@ class AgentPanel(QWidget):
         self.bubbles = []
         self.pending = None
         self.pending_timer = None
+        self.pending_reason_timer = None
+        self.pending_thinking_toggle = None
+        self.pending_thinking_edit = None
+        self.pending_reasoning = ''
+        self.pending_reasoning_flushed = 0
+        self.pending_prompt = ''
+        self.pending_kind = 'message'
+        self.stop_btn = None
         self.pending_start = 0.0
         self.spinner_index = 0
         self.workerThread = None
         self.worker = None
+        self._retired_workers = []
         self.cancel_event = None
         self.activeRequest = 0
         self.requestSerial = 0
@@ -935,26 +944,40 @@ class AgentPanel(QWidget):
         )
 
     def _clear_pending(self):
-        if self.pending_timer is not None:
-            self.pending_timer.stop()
-            self.pending_timer.deleteLater()
-            self.pending_timer = None
-        if self.pending_reason_timer is not None:
-            self.pending_reason_timer.stop()
-            self.pending_reason_timer.deleteLater()
-            self.pending_reason_timer = None
-        if self.pending:
+        timer = getattr(self, 'pending_timer', None)
+        self.pending_timer = None
+        if timer is not None:
+            try:
+                timer.stop()
+                timer.deleteLater()
+            except RuntimeError:
+                pass
+        timer = getattr(self, 'pending_reason_timer', None)
+        self.pending_reason_timer = None
+        if timer is not None:
+            try:
+                timer.stop()
+                timer.deleteLater()
+            except RuntimeError:
+                pass
+        if getattr(self, 'pending', None):
             wrapper, bubble, _ = self.pending
             try:
                 self.bubbles.remove((bubble, 'assistant'))
-            except ValueError:
+            except (ValueError, RuntimeError):
                 pass
-            wrapper.deleteLater()
+            try:
+                wrapper.deleteLater()
+            except RuntimeError:
+                pass
             self.pending = None
         self.pending_thinking_toggle = None
         self.pending_thinking_edit = None
         self.stop_btn = None
-        self.send_btn.setEnabled(True)
+        try:
+            self.send_btn.setEnabled(True)
+        except RuntimeError:
+            pass
 
     def _schedule_scroll_bottom(self):
         # Let the layout settle, then scroll once more after the bubbles have
@@ -967,18 +990,25 @@ class AgentPanel(QWidget):
         bar.setValue(bar.maximum())
 
     def shutdown(self):
-        """Cancel the active request and wait for its worker before close."""
-        thread = self.workerThread
-        if thread is None:
-            return True
+        """Cancel every active/retired request before panel destruction."""
+        threads = []
+        if self.workerThread is not None:
+            threads.append(self.workerThread)
+        threads.extend(
+            thread for thread, _worker in self._retired_workers
+            if thread is not None
+        )
         self.activeRequest = 0
         if self.cancel_event is not None:
             self.cancel_event.set()
-        if thread.isRunning():
-            thread.requestInterruption()
-            thread.quit()
-            if not thread.wait(5000):
+        for thread in threads:
+            if thread.isRunning():
+                thread.requestInterruption()
+                thread.quit()
+        for thread in threads:
+            if thread.isRunning() and not thread.wait(5000):
                 return False
+        self._retired_workers = []
         self._clear_pending()
         self.workerThread = None
         self.worker = None
@@ -990,11 +1020,21 @@ class AgentPanel(QWidget):
         self.activeRequest = 0
         if self.cancel_event is not None:
             self.cancel_event.set()
-        if self.workerThread is not None:
-            self.workerThread.requestInterruption()
+        thread = self.workerThread
+        if thread is not None:
+            thread.requestInterruption()
+            thread.quit()
+        # Do not delete the pending bubble (and the stop button that sent this
+        # click) inside the button's own signal handler. Qt can abort natively
+        # when that subtree is deleted before the mouse-release event unwinds.
+        QTimer.singleShot(0, self._finish_stop_current)
+        Log.log_action('agent_stop')
+
+    def _finish_stop_current(self):
+        if self.pending is None:
+            return
         self._clear_pending()
         self.add_message('assistant', getLangVar('agent_stopped'))
-        Log.log_action('agent_stop')
 
     def send_current(self):
         if self.pending is not None:
@@ -1044,6 +1084,10 @@ class AgentPanel(QWidget):
 
     def _start_request(self, prompt, kind='message'):
         history = list(self.session.history)
+        old_thread = self.workerThread
+        old_worker = self.worker
+        if old_thread is not None and old_thread.isRunning():
+            self._retired_workers.append((old_thread, old_worker))
         self.requestSerial += 1
         token = self.requestSerial
         self.activeRequest = token
@@ -1067,10 +1111,20 @@ class AgentPanel(QWidget):
         worker.failed.connect(thread.quit)
         thread.finished.connect(worker.deleteLater)
         thread.finished.connect(self._clear_worker)
+        thread.finished.connect(
+            lambda th=thread: self._discard_retired_worker(th)
+        )
         thread.finished.connect(thread.deleteLater)
         self.workerThread = thread
         self.worker = worker
         thread.start()
+
+    def _discard_retired_worker(self, thread):
+        self._retired_workers = [
+            (worker_thread, worker)
+            for worker_thread, worker in self._retired_workers
+            if worker_thread is not thread
+        ]
 
     def _clear_worker(self):
         thread = self.sender()
@@ -1098,7 +1152,7 @@ class AgentPanel(QWidget):
                 'assistant', reply, reasoning=reasoning,
                 thinking_expanded=expanded,
             )
-            self.session.record(prompt, reply)
+            self.session.record(prompt, reply, reasoning=reasoning)
         else:
             self.add_message(
                 'assistant', getLangVar('agent_empty_reply'),

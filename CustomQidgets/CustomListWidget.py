@@ -154,7 +154,9 @@ class CustomListWidget(QListWidget):
         super().insertItem(wherei, item)
         self._attach_row(item)
         if undoing:
-            self.unre.addToUndo(['add', [item, where]])
+            # Store text, not a QListWidgetItem wrapper: the item's C++
+            # object is deleted when the panel list is cleared on rebind.
+            self.unre.addToUndo(['add', [item.text(), where]])
             if self.itemAddFc:
                 self.itemAddFc()
 
@@ -172,7 +174,10 @@ class CustomListWidget(QListWidget):
             self.removeItemWidget(itm)
         itm = super().takeItem(whichi)
         if undoing:
-            self.unre.addToUndo(['rmv', [itm, which]])
+            self.unre.addToUndo([
+                'rmv',
+                [itm.text() if itm is not None else '', which],
+            ])
         return itm
 
     def removeItem(self, which):
@@ -195,14 +200,17 @@ class CustomListWidget(QListWidget):
 
     def invAddItem(self, itemAndIdx):
         if isinstance(itemAndIdx, list):
-            item, idx = itemAndIdx
+            text, idx = itemAndIdx
         else:
-            item, idx = None, itemAndIdx
+            text, idx = None, itemAndIdx
         removed = self.removeItemForReal(idx, False)
-        return [item if item is not None else removed, idx]
+        if text is None:
+            text = removed.text() if removed is not None else ''
+        return [text, idx]
 
     def invRmvItem(self, itmAndIdx):
-        self.addItem(itmAndIdx[0], False, itmAndIdx[1])
+        text, idx = itmAndIdx
+        self.addItem(text, False, idx)
         return itmAndIdx
 
     def clearUndo(self):

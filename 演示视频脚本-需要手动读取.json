@@ -1,0 +1,449 @@
+{
+    "version": 1,
+    "events": [
+        {
+            "delay_ms": 500,
+            "command": "comment",
+            "args": "",
+            "comment": "即将开始To Star功能展示... 请确保已加载中文默认知识包（未加载请左上角停止播放）"
+        },
+        {
+            "delay_ms": 5900,
+            "command": "comment",
+            "args": "",
+            "comment": "To Star的诞生是为展现理工科知识点自带的“科技树”型连接"
+        },
+        {
+            "delay_ms": 4220,
+            "command": "comment",
+            "args": "",
+            "comment": "由此可以在知识星图中导航，方便长线学习"
+        },
+        {
+            "delay_ms": 2780,
+            "command": "comment",
+            "args": "",
+            "comment": "演示流程长约2分30秒，将会展示To Star的基础操作和部分快捷功能"
+        },
+        {
+            "delay_ms": 4700,
+            "command": "click_star",
+            "args": "现代机器人 LiDAR 点云定位算法",
+            "comment": "点击星展开信息面板查看详情"
+        },
+        {
+            "delay_ms": 2060,
+            "command": "scroll_panel",
+            "args": "-600",
+            "comment": "右侧信息面板详情包括标题、别名、简介、是否点亮、"
+        },
+        {
+            "delay_ms": 3380,
+            "command": "scroll_panel",
+            "args": "600",
+            "comment": "前置、分类、作者和坐标"
+        },
+        {
+            "delay_ms": 1820,
+            "command": "panel_close",
+            "args": "",
+            "comment": ""
+        },
+        {
+            "delay_ms": 500,
+            "command": "search_alias",
+            "args": "point|现代机器人 LiDAR 点云定位算法",
+            "comment": "若有想要搜索的星，可通过标题或别名搜索并双击跳转"
+        },
+        {
+            "delay_ms": 3380,
+            "command": "to_star",
+            "args": "",
+            "comment": "点击下方“至星”将自动追踪从点亮星到该星的路径"
+        },
+        {
+            "delay_ms": 3260,
+            "command": "tracking_expand",
+            "args": "",
+            "comment": "左侧有追踪列表会按从前到后的顺序展现正在追踪的星路"
+        },
+        {
+            "delay_ms": 3500,
+            "command": "tracking_click",
+            "args": "变量",
+            "comment": "点击条目可跳转"
+        },
+        {
+            "delay_ms": 1340,
+            "command": "comment",
+            "args": "",
+            "comment": "默认配置下，可以点击标题边的搜索快捷搜索该知识点"
+        },
+        {
+            "delay_ms": 3380,
+            "command": "agent_open",
+            "args": "",
+            "comment": "若配置了搜索引擎为AI Agent，将通过Agent发起搜索"
+        },
+        {
+            "delay_ms": 4100,
+            "command": "agent_fullscreen",
+            "args": "",
+            "comment": "如果AI Agent的回复太长不容易看，可以全屏化"
+        },
+        {
+            "delay_ms": 3500,
+            "command": "agent_collapse",
+            "args": "",
+            "comment": ""
+        },
+        {
+            "delay_ms": 500,
+            "command": "set_lit",
+            "args": "1",
+            "comment": "已掌握的知识点可以点亮，点亮的条目会从追踪列表中移除"
+        },
+        {
+            "delay_ms": 3620,
+            "command": "undo",
+            "args": "",
+            "comment": "点亮可以CtrlZ撤销"
+        },
+        {
+            "delay_ms": 1820,
+            "command": "redo",
+            "args": "",
+            "comment": "CtrlY重做"
+        },
+        {
+            "delay_ms": 1340,
+            "command": "select_stars",
+            "args": "直角坐标系-初见|阶乘|集合",
+            "comment": ""
+        },
+        {
+            "delay_ms": 500,
+            "command": "focus_star",
+            "args": "",
+            "comment": "按住Shift左键拖拽框选或按住Ctrl点击可多选星"
+        },
+        {
+            "delay_ms": 3620,
+            "command": "light_selected",
+            "args": "",
+            "comment": "右键可快速点亮多颗星"
+        },
+        {
+            "delay_ms": 1700,
+            "command": "undo",
+            "args": "",
+            "comment": "同样支持CtrlZ"
+        },
+        {
+            "delay_ms": 1580,
+            "command": "redo",
+            "args": "",
+            "comment": "和CtrlY"
+        },
+        {
+            "delay_ms": 1220,
+            "command": "tracking_click",
+            "args": "三维点云",
+            "comment": "如果想一次点亮较高级的节点"
+        },
+        {
+            "delay_ms": 2060,
+            "command": "light_to_here",
+            "args": "",
+            "comment": "可用点亮右侧展开的快捷功能“点亮到此”一键亮起所有前置"
+        },
+        {
+            "delay_ms": 3740,
+            "command": "undo",
+            "args": "",
+            "comment": "同样支持CtrlZY"
+        },
+        {
+            "delay_ms": 1700,
+            "command": "redo",
+            "args": "",
+            "comment": "展开列表里也有快捷熄灭功能可快速熄灭分支"
+        },
+        {
+            "delay_ms": 2900,
+            "command": "stop_tracking",
+            "args": "",
+            "comment": "右键或信息面板内停止追踪"
+        },
+        {
+            "delay_ms": 1940,
+            "command": "panel_close",
+            "args": "",
+            "comment": ""
+        },
+        {
+            "delay_ms": 500,
+            "command": "context_create",
+            "args": "916,-834",
+            "comment": "若想要创建知识点，空白处右键可创建星"
+        },
+        {
+            "delay_ms": 2660,
+            "command": "set_field",
+            "args": "title=演示新星;brief=这是简介;category=演示;author=Yinhe2332767",
+            "comment": "信息面板内可添加标题、简介、分类、作者、"
+        },
+        {
+            "delay_ms": 2900,
+            "command": "add_alias",
+            "args": "demo star",
+            "comment": "别名"
+        },
+        {
+            "delay_ms": 740,
+            "command": "add_prereq",
+            "args": "root",
+            "comment": "和前置"
+        },
+        {
+            "delay_ms": 860,
+            "command": "undo",
+            "args": "",
+            "comment": ""
+        },
+        {
+            "delay_ms": 500,
+            "command": "undo",
+            "args": "",
+            "comment": ""
+        },
+        {
+            "delay_ms": 500,
+            "command": "undo",
+            "args": "",
+            "comment": "当然可以CtrlZ撤销"
+        },
+        {
+            "delay_ms": 1820,
+            "command": "redo",
+            "args": "",
+            "comment": ""
+        },
+        {
+            "delay_ms": 500,
+            "command": "redo",
+            "args": "",
+            "comment": ""
+        },
+        {
+            "delay_ms": 500,
+            "command": "redo",
+            "args": "",
+            "comment": "和CtrlY重做"
+        },
+        {
+            "delay_ms": 1460,
+            "command": "select_stars",
+            "args": "现代机器人 LiDAR 点云定位算法|演示新星",
+            "comment": "按住Shift+左键拖拽或按住Ctrl点击来多选星"
+        },
+        {
+            "delay_ms": 3500,
+            "command": "context_create",
+            "args": "947,-762",
+            "comment": "有选中星时右键创建新星，会自动将选中的星列为前置"
+        },
+        {
+            "delay_ms": 3380,
+            "command": "set_field",
+            "args": "title=演示新星2",
+            "comment": ""
+        },
+        {
+            "delay_ms": 500,
+            "command": "focus",
+            "args": "category",
+            "comment": "若选中的星均属于同一分类，也将继承分类"
+        },
+        {
+            "delay_ms": 2780,
+            "command": "undo",
+            "args": "",
+            "comment": ""
+        },
+        {
+            "delay_ms": 500,
+            "command": "redo",
+            "args": "",
+            "comment": "当然支持CtrlZY"
+        },
+        {
+            "delay_ms": 1700,
+            "command": "clear_selection",
+            "args": "",
+            "comment": "点击空白处清空选中"
+        },
+        {
+            "delay_ms": 1580,
+            "command": "select_stars",
+            "args": "演示新星|演示新星2",
+            "comment": ""
+        },
+        {
+            "delay_ms": 500,
+            "command": "delete_selected",
+            "args": "",
+            "comment": "右键菜单或DEL键可删除星。需二次确认"
+        },
+        {
+            "delay_ms": 2780,
+            "command": "undo",
+            "args": "",
+            "comment": ""
+        },
+        {
+            "delay_ms": 500,
+            "command": "redo",
+            "args": "",
+            "comment": ""
+        },
+        {
+            "delay_ms": 500,
+            "command": "undo",
+            "args": "",
+            "comment": "当然支持CtrlZYZ"
+        },
+        {
+            "delay_ms": 1820,
+            "command": "select_stars",
+            "args": "演示新星|演示新星2",
+            "comment": ""
+        },
+        {
+            "delay_ms": 500,
+            "command": "copy_selected",
+            "args": "",
+            "comment": "右键菜单或CtrlC可复制星"
+        },
+        {
+            "delay_ms": 2180,
+            "command": "paste",
+            "args": "1000,-800",
+            "comment": "右键菜单或CtrlV黏贴（重名会自动添加前缀）"
+        },
+        {
+            "delay_ms": 3260,
+            "command": "undo",
+            "args": "",
+            "comment": ""
+        },
+        {
+            "delay_ms": 500,
+            "command": "redo",
+            "args": "",
+            "comment": ""
+        },
+        {
+            "delay_ms": 500,
+            "command": "undo",
+            "args": "",
+            "comment": "当然支持CtrlZYZ"
+        },
+        {
+            "delay_ms": 1820,
+            "command": "select_stars",
+            "args": "演示新星|演示新星2",
+            "comment": ""
+        },
+        {
+            "delay_ms": 500,
+            "command": "cut_selected",
+            "args": "",
+            "comment": "右键菜单、CtrlX或左键双击星剪切（移动）。剪切时有虚影可拖动"
+        },
+        {
+            "delay_ms": 4340,
+            "command": "paste",
+            "args": "1000,-800",
+            "comment": "右键菜单、CtrlV或再次左键双击黏贴"
+        },
+        {
+            "delay_ms": 2780,
+            "command": "undo",
+            "args": "",
+            "comment": ""
+        },
+        {
+            "delay_ms": 500,
+            "command": "redo",
+            "args": "",
+            "comment": "当然支持CtrlZY"
+        },
+        {
+            "delay_ms": 1700,
+            "command": "select_stars",
+            "args": "演示新星|演示新星2",
+            "comment": "*清理现场"
+        },
+        {
+            "delay_ms": 500,
+            "command": "delete_selected",
+            "args": "",
+            "comment": ""
+        },
+        {
+            "delay_ms": 500,
+            "command": "comment",
+            "args": "",
+            "comment": "通过Shift、Ctrl或至星等方法选中星后，可以点击左上角或右键菜单里的导出将其保存为知识包"
+        },
+        {
+            "delay_ms": 6140,
+            "command": "comment",
+            "args": "",
+            "comment": "弹窗的作者名会用于填充已选星内未填写作者的星，保存到给定文件名称"
+        },
+        {
+            "delay_ms": 4340,
+            "command": "comment",
+            "args": "",
+            "comment": "导出后作者不可更改，且导入时有内容校验防止篡改"
+        },
+        {
+            "delay_ms": 3260,
+            "command": "comment",
+            "args": "",
+            "comment": "导入同样使用菜单栏按钮或右键菜单，导入时会校验内容篡改痕迹并对内容进行查重"
+        },
+        {
+            "delay_ms": 4940,
+            "command": "comment",
+            "args": "",
+            "comment": "重复的部分可以选择覆盖、保留原始或自动重命名导入节点以共存"
+        },
+        {
+            "delay_ms": 3980,
+            "command": "comment",
+            "args": "",
+            "comment": "菜单栏另有存档管理（每次打开会自动备份）、全部亮灭、设置精调等功能"
+        },
+        {
+            "delay_ms": 4460,
+            "command": "splash",
+            "args": "",
+            "comment": "抱歉最后几条实在做不成脚本只能这么写着了"
+        },
+        {
+            "delay_ms": 2900,
+            "command": "comment",
+            "args": "",
+            "comment": "以上就是To Star知识图谱的基本功能，祝愿我们都能有所收获，终抵群星"
+        },
+        {
+            "delay_ms": 4820,
+            "command": "comment",
+            "args": "",
+            "comment": "end"
+        }
+    ]
+}

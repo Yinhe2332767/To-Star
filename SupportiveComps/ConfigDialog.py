@@ -3,7 +3,7 @@ import json
 import os
 
 from PySide6.QtWidgets import (
-    QDialog, QVBoxLayout, QFormLayout, QLabel, QLineEdit, QMessageBox,
+    QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QLabel, QLineEdit, QMessageBox,
     QComboBox, QCheckBox, QWidget, QToolButton, QScrollArea, QFrame
 )
 from PySide6.QtCore import Qt
@@ -16,7 +16,9 @@ from Basics.Config import (
     coerce_setting
 )
 from Basics.Graphics import setMyStyle, myStyleSheet
-from Basics.Language import getLangVar
+from Basics.Language import (
+    getLangVar, language_display_name, load_language_registry,
+)
 from Basics import Log
 from CustomQidgets.SimpleButton import SimpleButton
 
@@ -75,6 +77,9 @@ ADVANCED_FIELDS = [
     ('search_bar_gap_ratio', 'settings_search_bar_gap_ratio', float),
     ('max_backup_count', 'settings_max_backup_count', int),
     ('log_max_folder_mb', 'settings_log_max_folder_mb', int),
+    ('demo_timeline_path', 'settings_demo_timeline_path', str),
+    ('demo_ms_per_char', 'settings_demo_ms_per_char', int),
+    ('demo_ms_empty_comment', 'settings_demo_ms_empty_comment', int),
     ('import_zip_max_entries', 'settings_import_zip_entries', int),
     ('import_zip_max_file_mb', 'settings_import_zip_file_mb', int),
     ('import_zip_max_total_mb', 'settings_import_zip_total_mb', int),
@@ -118,6 +123,9 @@ ADVANCED_GROUP_OF = {
     'search_bar_gap_ratio': 'settings_group_search',
     'max_backup_count': 'settings_group_backup',
     'log_max_folder_mb': 'settings_group_debug',
+    'demo_timeline_path': 'settings_group_debug',
+    'demo_ms_per_char': 'settings_group_debug',
+    'demo_ms_empty_comment': 'settings_group_debug',
     'import_zip_max_entries': 'settings_group_import',
     'import_zip_max_file_mb': 'settings_group_import',
     'import_zip_max_total_mb': 'settings_group_import',
@@ -159,6 +167,119 @@ def english_label(key):
         return str(data.get(key, key)).lower()
     except Exception:
         return str(key).lower()
+
+
+class AddLanguageDialog(QDialog):
+    """Create a user language JSON plus its registry entry."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.code = ''
+        self.language_name = ''
+        self.setWindowTitle(getLangVar('settings_add_language_title'))
+        self.setWindowFlags(Qt.Dialog | Qt.WindowType.FramelessWindowHint)
+        self.setModal(True)
+        self.setFixedWidth(430)
+        setMyStyle(self)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(16, 14, 16, 14)
+        layout.setSpacing(8)
+
+        heading = QLabel(getLangVar('settings_add_language_title'))
+        font = QFont(heading.font())
+        font.setBold(True)
+        font.setPointSize(13)
+        heading.setFont(font)
+        layout.addWidget(heading)
+
+        layout.addWidget(QLabel(getLangVar('settings_add_language_file')))
+        self.file_input = QLineEdit()
+        self.file_input.setPlaceholderText('ja_jp')
+        layout.addWidget(self.file_input)
+
+        layout.addWidget(QLabel(getLangVar('settings_add_language_name')))
+        self.name_input = QLineEdit()
+        self.name_input.setPlaceholderText('日本語')
+        layout.addWidget(self.name_input)
+
+        layout.addWidget(QLabel(getLangVar('settings_add_language_alias')))
+        self.alias_input = QLineEdit()
+        self.alias_input.setPlaceholderText('japanese, ja')
+        layout.addWidget(self.alias_input)
+
+        hint = QLabel(getLangVar('settings_add_language_hint'))
+        hint.setWordWrap(True)
+        hint.setStyleSheet('color: #A8A8A8;')
+        layout.addWidget(hint)
+
+        self.error_label = QLabel('')
+        self.error_label.setWordWrap(True)
+        self.error_label.setStyleSheet('color: #E74C3C;')
+        layout.addWidget(self.error_label)
+
+        buttons = QHBoxLayout()
+        buttons.addStretch(1)
+        style = myStyleSheet()
+        ok_btn = SimpleButton(
+            getLangVar('ok'), self._create, None,
+            style.get('BTN_OK_BG'), style.get('BTN_OK_HOVER_BG'),
+            style.get('BTN_OK_PRESSED'),
+        )
+        cancel_btn = SimpleButton(
+            getLangVar('cancel'), self.reject, None,
+            style.get('BTN_CANCEL_BG'), style.get('BTN_CANCEL_HOVER_BG'),
+            style.get('BTN_CANCEL_PRESSED'),
+        )
+        ok_btn.setFixedWidth(90)
+        cancel_btn.setFixedWidth(90)
+        buttons.addWidget(ok_btn)
+        buttons.addWidget(cancel_btn)
+        layout.addLayout(buttons)
+
+    def _create(self):
+        raw = self.file_input.text().strip().lower()
+        if raw.endswith('.json'):
+            raw = raw[:-5]
+        code = raw.replace('-', '_')
+        if not code or not all(
+            ch.isalnum() or ch == '_' for ch in code
+        ):
+            self.error_label.setText(getLangVar('settings_add_language_invalid'))
+            return
+        if os.path.exists(os.path.join('lang', code + '.json')):
+            self.error_label.setText(getLangVar('settings_add_language_exists'))
+            return
+        name = self.name_input.text().strip()
+        if not name:
+            self.error_label.setText(getLangVar('settings_add_language_name_required'))
+            return
+        aliases = [
+            item.strip().lower().replace('-', '_')
+            for item in self.alias_input.text().split(',')
+            if item.strip()
+        ]
+        try:
+            registry = load_language_registry()
+            with open(os.path.join('lang', 'en_us.json'), encoding='utf-8') as handle:
+                template = json.load(handle)
+            os.makedirs('lang', exist_ok=True)
+            target = os.path.join('lang', code + '.json')
+            with open(target, 'w', encoding='utf-8') as handle:
+                json.dump(template, handle, ensure_ascii=False, indent=4)
+                handle.write('\n')
+            registry[code] = {'name': name, 'aliases': aliases}
+            registry_path = os.path.join('lang', 'languages.json')
+            tmp = registry_path + '.tmp'
+            with open(tmp, 'w', encoding='utf-8') as handle:
+                json.dump(registry, handle, ensure_ascii=False, indent=4)
+                handle.write('\n')
+            os.replace(tmp, registry_path)
+        except OSError as exc:
+            self.error_label.setText(str(exc))
+            return
+        self.code = code
+        self.language_name = name
+        super().accept()
 
 
 class ConfigDialog(QDialog):
@@ -252,16 +373,24 @@ class ConfigDialog(QDialog):
         langs = set(LANG_NAMES)
         try:
             for name in os.listdir('lang'):
-                if name.endswith('.json'):
+                if name.endswith('.json') and name != 'languages.json':
                     langs.add(name[:-5])
         except OSError:
             pass
         for stem in sorted(langs, key=lambda s: (s != 'en_us', s != 'zh_cn', s)):
-            self.lang_combo.addItem(LANG_NAMES.get(stem, stem), stem)
+            self.lang_combo.addItem(
+                LANG_NAMES.get(stem) or language_display_name(stem), stem
+            )
+        self.lang_combo.addItem(
+            getLangVar('settings_add_language'), '__add_language__'
+        )
+        self.lang_combo.activated.connect(self._language_activated)
+        self._language_previous = 0
         lang = str(config.get('language', 'en_us'))
         idx = self.lang_combo.findData(lang)
         if idx >= 0:
             self.lang_combo.setCurrentIndex(idx)
+            self._language_previous = idx
         else:
             self.lang_combo.setEditText(lang)
         general_rows.append((
@@ -458,6 +587,27 @@ class ConfigDialog(QDialog):
             if combo.itemText(i) == text:
                 return combo.itemData(i)
         return text
+
+    def _language_activated(self, index):
+        data = self.lang_combo.itemData(index)
+        if data != '__add_language__':
+            if data is not None:
+                self._language_previous = index
+            return
+        dialog = AddLanguageDialog(self)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            self.lang_combo.setCurrentIndex(self._language_previous)
+            return
+        code = dialog.code
+        existing = self.lang_combo.findData(code)
+        if existing < 0:
+            insert_at = max(0, self.lang_combo.count() - 1)
+            self.lang_combo.insertItem(
+                insert_at, language_display_name(code), code
+            )
+            existing = insert_at
+        self.lang_combo.setCurrentIndex(existing)
+        self._language_previous = existing
 
     def _save(self):
         values = {

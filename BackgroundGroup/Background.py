@@ -61,6 +61,7 @@ from SupportiveComps.RCMenu import *
 from SupportiveComps.TopBar import TopBar
 from SupportiveComps.ExportDialog import ExportDialog
 from SupportiveComps.ImportDialog import ImportConflictDialog
+from SupportiveComps.DemoTimeline import DemoTimelineDialog
 from SupportiveComps.ConfigDialog import ConfigDialog
 from SupportiveComps.TrackingPanel import TrackingPanel
 from SupportiveComps.SplashOverlay import SplashOverlay
@@ -179,6 +180,8 @@ class Background(BackgroundStarOps): # This is actually main in PySide logic
             starsProvider=lambda: list(self.title2Star.values()),
             onNavigate=self.jumpToStar,
             onSplash=self.returnToSplash,
+            onDemo=self.openDemoTimeline,
+            onStopDemo=self.stopDemoPlayback,
             onSaveFile=self.openSaveFile,
             onSaveAs=self.chooseSaveFile,
             onNewSave=self.newSaveFile,
@@ -215,6 +218,9 @@ class Background(BackgroundStarOps): # This is actually main in PySide logic
         self.trackingPanel.navigateRequested.connect(self.jumpToStar)
         self.trackingPanel.hide()
 
+        self.demoActive = False
+        self.demoCommentActive = False
+        self.demoCommentText = ''
         self.splashOverlay = None
         self.splashMode = False
         self.splashReturnAnim = None
@@ -675,12 +681,17 @@ class Background(BackgroundStarOps): # This is actually main in PySide logic
     def delKey(self): 
         self.deleteStar()
 
+    def showSavedNoty(self):
+        if getattr(self, 'demoActive', False):
+            return
+        self.noty.show(getLangVar('saved'))
+
     def ctrlS(self): 
         if self.panel.current_star is not None: 
             self.panel.save_to_star()
         self.saveAll()
         Log.log_action('save')
-        self.noty.show(getLangVar('saved'))
+        self.showSavedNoty()
 
     def animateAgentDockIn(self):
         self.agentDockReady = True
@@ -841,6 +852,31 @@ class Background(BackgroundStarOps): # This is actually main in PySide logic
             Log.log_exception('agent tool: ' + str(name), exc)
         finally:
             request.event.set()
+
+    def openDemoTimeline(self):
+        dialog = getattr(self, 'demoTimelineDialog', None)
+        if dialog is not None:
+            try:
+                if dialog.isVisible():
+                    dialog.raise_()
+                    dialog.activateWindow()
+                    return
+                if getattr(dialog, '_playing', False):
+                    return
+            except RuntimeError:
+                pass
+            self.demoTimelineDialog = None
+        dialog = DemoTimelineDialog(self, self)
+        self.demoTimelineDialog = dialog
+        dialog.show()
+        dialog.raise_()
+        dialog.activateWindow()
+
+    def stopDemoPlayback(self):
+        dialog = getattr(self, 'demoTimelineDialog', None)
+        if dialog is not None and getattr(dialog, '_playing', False):
+            dialog.stop_play()
+            self.noty.dismiss()
 
     def openSettings(self):
         Log.log_action('open_settings')

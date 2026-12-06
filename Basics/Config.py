@@ -172,6 +172,9 @@ DEFAULT_CONFIG = {
     'search_bar_gap_ratio': 0.035,
     'debug_log_enabled': True,
     'arrange_trace_enabled': False,
+    'demo_timeline_path': 'save/demo_timeline.json',
+    'demo_ms_per_char': 120,
+    'demo_ms_empty_comment': 500,
     'predicted_models_seeded': False,
     'log_max_folder_mb': 50,
     'max_backup_count': 10,
@@ -260,13 +263,16 @@ CONFIG_RULES = {
     'startup_stars_fade_ms': {'kind': 'int', 'min': 0, 'need': 'gte_zero_int'},
     'agent_reasoning_effort': {'kind': 'enum', 'values': ('auto','none','low','medium','high','max'), 'need': 'option'},
     'arrange_algorithm': {'kind': 'enum', 'values': ('radial','legacy'), 'need': 'option'},
-    'language': {'kind': 'enum', 'values': ('en_us','zh_cn'), 'need': 'option'},
+    'language': {'kind': 'str'},
     'auto_save_on_close': {'kind': 'bool'},
     'ask_save_on_close': {'kind': 'bool'},
     'category_color_enabled': {'kind': 'bool'},
     'startup_curtain_enabled': {'kind': 'bool'},
     'debug_log_enabled': {'kind': 'bool'},
     'arrange_trace_enabled': {'kind': 'bool'},
+    'demo_timeline_path': {'kind': 'str', 'nonempty': True, 'need': 'text'},
+    'demo_ms_per_char': {'kind': 'int', 'min': 0, 'need': 'integer'},
+    'demo_ms_empty_comment': {'kind': 'int', 'min': 0, 'need': 'integer'},
     'predicted_models_seeded': {'kind': 'bool'},
     'agent_api_key': {'kind': 'str'},
     'agent_model': {'kind': 'str'},
@@ -629,6 +635,20 @@ def get_debug_log_enabled():
 
 def get_arrange_trace_enabled():
     return bool(load_config().get('arrange_trace_enabled', False))
+
+
+def get_demo_timeline_path():
+    return str(load_config().get(
+        'demo_timeline_path', 'save/demo_timeline.json'
+    ) or 'save/demo_timeline.json')
+
+
+def get_demo_ms_per_char():
+    return _get_int('demo_ms_per_char', 120, 0)
+
+
+def get_demo_ms_empty_comment():
+    return _get_int('demo_ms_empty_comment', 500, 0)
 
 
 def get_log_max_folder_mb():

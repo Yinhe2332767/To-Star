@@ -8,6 +8,8 @@ ToStar is a **local-first desktop knowledge star-map tool**: stars represent pie
 
 It is well suited to organizing coursework, exam preparation, and STEM knowledge systems, and can also serve as a personal knowledge map maintained over the long term.
 
+> Packs have moved to a separate repo for better management: https://github.com/Yinhe2332767/To-Star_Default_Knowledge_Pack
+
 > Currently targeted mainly at Windows 10/11 x64; the project is still under active development.  
 
 > Vibe-coded with DeepSeek. 

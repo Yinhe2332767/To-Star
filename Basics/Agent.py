@@ -70,17 +70,26 @@ class AgentSession:
     def request_messages(self, user_text):
         return list(self.history) + [{'role': 'user', 'content': str(user_text)}]
 
-    def record(self, user_text, assistant_text):
+    def record(self, user_text, assistant_text, reasoning=''):
+        assistant = {
+            'role': 'assistant',
+            'content': str(assistant_text),
+            'reasoning_content': str(reasoning or ''),
+        }
         self.history.extend([
             {'role': 'user', 'content': str(user_text)},
-            {'role': 'assistant', 'content': str(assistant_text)},
+            assistant,
         ])
         # Drop the oldest complete turns until the retained context is bounded.
         while self._history_size() > self.max_history_chars and len(self.history) > 2:
             del self.history[:2]
 
     def _history_size(self):
-        return sum(len(str(message.get('content', ''))) for message in self.history)
+        return sum(
+            len(str(message.get('content', '')))
+            + len(str(message.get('reasoning_content', '')))
+            for message in self.history
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -532,6 +541,32 @@ def request_provider_reply(provider, model, messages, api_key, tools=None,
     raise RuntimeError('Unsupported agent provider: ' + provider)
 
 
+def _normalize_thinking_history(messages, provider, effort):
+    """Keep DeepSeek thinking history protocol-compatible on every request.
+
+    DeepSeek requires prior assistant reasoning_content when tools are used.
+    Switching thinking off requires removing the field instead.
+    """
+    normalized = []
+    for message in messages:
+        item = dict(message)
+        if provider == 'deepseek':
+            if item.get('role') == 'assistant':
+                if effort == 'none':
+                    item.pop('reasoning_content', None)
+                elif 'reasoning_content' not in item:
+                    # Older in-memory history predates reasoning recording.
+                    # Passing an explicit empty value is accepted by DeepSeek
+                    # and prevents the 400 on the next turn.
+                    item['reasoning_content'] = ''
+            elif effort == 'none':
+                item.pop('reasoning_content', None)
+        else:
+            item.pop('reasoning_content', None)
+        normalized.append(item)
+    return normalized
+
+
 def send_agent_message(engine, query, api_key=None, model=None, max_tokens=512,
                        history=None, tools=None, tool_bridge=None, max_loop=8,
                        system_prompt=None, user_text=None,
@@ -559,10 +594,21 @@ def send_agent_message(engine, query, api_key=None, model=None, max_tokens=512,
         'query': query,
         'reasoning_effort': effort or 'auto',
     })
+    history = list(history or [])
+    if provider == 'deepseek' and tools and effort != 'none':
+        # In-memory sessions created before reasoning replay was fixed cannot
+        # be repaired: DeepSeek rejects the next turn. Drop that legacy
+        # context once instead of repeating the same HTTP 400.
+        if any(
+            message.get('role') == 'assistant'
+            and 'reasoning_content' not in message
+            for message in history
+        ):
+            history = []
     messages = [
         {'role': 'system', 'content': system_prompt or AgentSession.SYSTEM_PROMPT},
     ]
-    messages.extend(history or [])
+    messages.extend(history)
     content = query if user_text is None else str(user_text)
     if content:
         messages.append({'role': 'user', 'content': content})
@@ -573,6 +619,7 @@ def send_agent_message(engine, query, api_key=None, model=None, max_tokens=512,
             'role': 'user',
             'content': 'Please respond using the system context.',
         })
+    messages = _normalize_thinking_history(messages, provider, effort)
     try:
         if provider in ('deepseek', 'openai', 'xai') and tools and tool_bridge:
             base_url = {
@@ -636,11 +683,20 @@ def send_agent_message(engine, query, api_key=None, model=None, max_tokens=512,
                     )
                     normalized_calls.append(call)
                 tool_calls = normalized_calls
-                messages.append({
+                assistant_message = {
                     'role': 'assistant',
                     'content': content,
                     'tool_calls': tool_calls,
-                })
+                }
+                if provider == 'deepseek':
+                    assistant_message['reasoning_content'] = str(
+                        message.get('reasoning_content') or ''
+                    )
+                elif message.get('reasoning_content'):
+                    assistant_message['reasoning_content'] = str(
+                        message.get('reasoning_content')
+                    )
+                messages.append(assistant_message)
                 for call in tool_calls:
                     if cancel_event is not None and cancel_event.is_set():
                         raise AgentCancelled('Agent stopped by user.')

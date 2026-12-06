@@ -104,6 +104,11 @@ class HintLabel(QLabel):
         super().show()
         if text is None: return
 
+        parent = self.parentWidget()
+        if getattr(parent, 'demoCommentActive', False):
+            if str(text) != getattr(parent, 'demoCommentText', ''):
+                return
+
         # 复位上一次的动画/计时(处理"淡出途中又被叫一次"的情况)
         self.fade.stop()
         self.holdTimer.stop()
